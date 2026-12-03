@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kuyruklu</string>
+    <string name="title_activity_main">Kuyruklu</string>
+    <string name="package_name">com.kuyruklu.hesap</string>
+    <string name="custom_url_scheme">com.kuyruklu.hesap</string>
+</resources>

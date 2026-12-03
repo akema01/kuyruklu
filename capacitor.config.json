@@ -1,0 +1,7 @@
+{
+  "appId": "com.kuyruklu.hesap",
+  "appName": "Kuyruklu",
+  "webDir": "www",
+  "backgroundColor": "#170b3f",
+  "android": { "backgroundColor": "#170b3f" }
+}
