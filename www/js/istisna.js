@@ -312,7 +312,7 @@ e_iki:[
  ['Negatif üs','2⁻¹ = 0,5 · 2⁻² = 0,25 · 2⁻³ = 0,125.',null]],
 e_db:[
  ['Kayıp (azalma)','Aynı kural, işareti eksi: yarıya düşmek <b>−3 dB</b>, 10’da 1’e düşmek −10 dB.',
-  ()=>{const[k,a,b]=pick([[2,1,0],[4,2,0],[10,0,1],[20,1,1],[100,0,2],[40,2,1]]),dB=10*b+3*a,s=[];if(b)s.push(st(`${b} × 10 dB`,10*b));if(a)s.push(st(`+ ${a} × 3 dB`,dB));return Q(`Güç ${k}’de 1’ine düşüyor. Kayıp kaç dB?`,dB,s,{unit:'dB',small:1})}],
+  ()=>{const[k,a,b]=pick([[2,1,0],[4,2,0],[10,0,1],[20,1,1],[100,0,2],[40,2,1]]),dB=10*b+3*a,s=[];if(b)s.push(st(`${b} × 10 dB`,10*b));if(a)s.push(st(`+ ${a} × 3 dB`,dB));return Q(`Güç ${k} kat azalıyor. Kayıp kaç dB?`,dB,s,{unit:'dB',small:1})}],
  ['dBm','0 dBm = 1 mW. +10 dB = ×10, +3 dB = ×2: 23 dBm = 200 mW.',
   ()=>{const[x,m]=pick([[10,10],[20,100],[30,1000],[3,2],[13,20],[23,200]]);return Q(`${x} dBm = ? mW`,m,[st('0 dBm = 1 mW',1),st(`+ ${x} dB`,m)],{unit:'mW'})}],
  ['Gerilim mi güç mü?','Aynı oran gerilimde iki kat dB: gerilim 10 kat = 20 dB, güç 10 kat = 10 dB.',null],

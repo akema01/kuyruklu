@@ -1,6 +1,6 @@
 'use strict';
 /* ============ EEM gezegeni + gerçek hayat görevleri ============ */
-CHAPTERS.push({name:'Devre Nebulası',sub:'EEM: elektrik hesapları',c1:'#a6ff4d',c2:'#0e8f8f',ring:1,after:3});
+CHAPTERS.push({name:'Orion',sub:'EEM: elektrik hesapları',body:'orion',dist:'Yan yol · Takımyıldız · 1.344 ışık yılı',c1:'#9fb8ff',c2:'#2b2470',ring:0,after:3});
 const tl=n=>f(n)+' TL';
 const yrs=n=>String(n);
 

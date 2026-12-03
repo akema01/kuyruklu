@@ -21,9 +21,6 @@ const lvOf=(i,n)=>{const r=i/n;return r<.2?1:r<.45?2:r<.75?3:4};
 /* ---------- zamanlayıcılar, ses ---------- */
 let TM=[];const later=(fn,ms)=>{const t=setTimeout(fn,ms);TM.push(t);return t};
 function clearT(){TM.forEach(clearTimeout);TM=[]}
-let AC=null;
-function beep(seq){if(!P.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime+.01;for(const[fq,d,ty]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'triangle';o.frequency.value=fq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03);t+=d*.75}}catch(e){}}
-const SND={ok:[[660,.09],[990,.14]],bad:[[220,.18,'sawtooth'],[180,.2,'sawtooth']],step:[[740,.07]],win:[[523,.12],[659,.12],[784,.12],[1046,.3]],tap:[[420,.03,'sine']]};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 function burst(el,n=16,spread=1){const r=el.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark'+(Math.random()<.5?' st':'');const a=Math.random()*Math.PI*2,d=(50+Math.random()*90)*spread;
   s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.background=pick(['#ffd23f','#ff4fa3','#35e0ff','#3dfc9b','#b48cff']);document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
@@ -34,38 +31,77 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.in
 function go(h,rep){if(rep)location.replace('#'+h);else location.hash=h}
 function back(fb){if(history.length>1)history.back();else go(fb||'/',1)}
 window.addEventListener('hashchange',route);
-function route(){clearT();G=null;closeSheet();const[,a,b]=(location.hash.slice(1)||'/').split('/');document.body.dataset.scr=a||'map';window.scrollTo(0,0);
+function route(){clearT();sayStop();G=null;closeSheet();const[,a,b]=(location.hash.slice(1)||'/').split('/');document.body.dataset.scr=a||'map';window.scrollTo(0,0);
+  const tu=(a==='u'||a==='p'||a==='e')&&b&&U(b),tb=tu?CHAPTERS[tu.ch].body:null;document.body.className=document.body.className.replace(/\bth-\S+/g,'').trim();if(tb)document.body.classList.add('th-'+tb);FX(tb);
   if(a==='u')lesson(b);else if(a==='p'||a==='e')play(a,b);else if(a==='w')play('w');else if(a==='s')settings();else map()}
 
 /* ---------- HARİTA ---------- */
 function map(){
   const cur=UNITS.findIndex((u,i)=>unlocked(i)&&!(P.u[u.id]&&P.u[u.id].pass));
-  const stars=UNITS.reduce((a,u)=>a+((P.u[u.id]&&P.u[u.id].stars)||0),0),passed=UNITS.filter(u=>P.u[u.id]&&P.u[u.id].pass).length,tdy=P.days[today()]||0;
-  const msg=!passed&&!tdy?'Merhaba, ben <b>Kuyruklu</b>! Kafadan hesap yolculuğumuz Ay Üssü’nden başlıyor. Hazır mısın?':
-    passed===UNITS.length?'Bütün gezegenleri fethettin! Artık günlük ısınmayla formunu koru.':
+  const stars=UNITS.reduce((a,u)=>a+((P.u[u.id]&&P.u[u.id].stars)||0),0),nPass=UNITS.filter(u=>P.u[u.id]&&P.u[u.id].pass).length,tdy=P.days[today()]||0;
+  const msg=!nPass&&!tdy?'Merhaba, ben <b>Apollo</b>! Rotamız Güneş’e en yakın gezegen Merkür’den başlıyor. Kemerlerini bağla!':
+    nPass===UNITS.length?'Bütün gezegenleri fethettin! Artık günlük ısınmayla formunu koru.':
     tdy?`Bugün <b>${tdy}</b> soru çözdün. ${tdy>=40?'Harika gidiyorsun!':'Biraz daha devam?'}`:`Tekrar hoş geldin! Sıradaki durak: <b>${cur>=0?UNITS[cur].name:''}</b>.`;
-  let h=`<header class="top"><div class="brand"><span class="logo">${cat('','mini')}</span><div><b>Kuyruklu</b><small>Kafadan hesap yolculuğu</small></div></div>
+  let h=`<header class="top"><div class="brand"><span class="logo">${cat('','mini')}</span><div><b>Apollo</b><small>Kafadan hesap yolculuğu</small></div></div>
   <div class="stats"><span class="pill fl" title="Gün serisi">${ICON.flame}${streak()}</span><span class="pill sr" title="Yıldızlar">${ICON.star}${stars}</span><a class="ib" href="#/s" aria-label="Ayarlar">${ICON.gear}</a></div></header>
   <section class="hero"><div class="hero-cat">${cat()}</div><div class="bubble">${msg}</div></section>`;
-  if(passed)h+=`<a class="warm" href="#/w"><span class="wi">${ICON.flame}</span><span><b>Günlük ısınma</b><small>Geçtiğin ünitelerden karışık 12 soru · unutmamak için</small></span><span class="go">${ICON.play}</span></a>`;
-  const xs=[50,76,50,24],GAP=124;
-  CHAPTERS.forEach((c,ci)=>{const us=UNITS.filter(u=>u.ch===ci),done=us.filter(u=>P.u[u.id]&&P.u[u.id].pass).length,H=us.length*GAP+20;
-    const pts=us.map((u,k)=>[xs[(u.i)%4],46+k*GAP]);let d=`M${pts[0][0]} ${pts[0][1]}`;for(let k=1;k<pts.length;k++)d+=` C${pts[k-1][0]} ${pts[k-1][1]+60} ${pts[k][0]} ${pts[k][1]-60} ${pts[k][0]} ${pts[k][1]}`;
-    h+=`<section class="chap" style="--c1:${c.c1};--c2:${c.c2}"><div class="chead">${planet(c,ci)}<div><small>Gezegen ${ci+1}</small><h2>${c.name}</h2><p>${c.sub} · ${done}/${us.length}</p>${c.after!=null&&!unlocked(us[0].i)?`<p class="side">Yan yol: ${CHAPTERS[c.after].name} bitince açılır</p>`:''}</div></div>
-    <div class="path" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>
-    ${us.map((u,k)=>{const p=P.u[u.id]||{},ok=unlocked(u.i),cls=p.pass?'done':u.i===cur?'cur':ok?'open':'lock';
-      return `<a class="node ${cls}" style="left:${pts[k][0]}%;top:${pts[k][1]}px" ${ok?`href="#/u/${u.id}"`:`onclick="toast('Önce bir önceki ünitenin sınavını geç')"`}>
-       <span class="disc">${cls==='lock'?ICON.lock:`<b>${u.i+1}</b>`}</span>${u.i===cur?`<span class="here">${cat('','mini')}</span>`:''}
-       <span class="nl">${u.name}</span>${p.pass?starsHTML(p.stars):''}</a>`}).join('')}</div></section>`});
+  if(nPass)h+=`<a class="warm" href="#/w"><span class="wi">${ICON.flame}</span><span><b>Günlük ısınma</b><small>Geçtiğin ünitelerden karışık 12 soru · unutmamak için</small></span><span class="go">${ICON.play}</span></a>`;
+  /* ROTA: tek SVG, her parça ayrı <path> (mekik parça parça uçar) */
+  const W=Math.max(300,Math.min(528,(app.clientWidth||375)-32)),X=[.8,.5,.2,.5].map(k=>Math.round(k*W)),GAP=124;
+  const segs=[],restSeg={};let y=10,ni=0,stops='',nodes='',deco='';
+  const seg=(a,b,c,on,lane,cls='')=>{const my=(a[1]+b[1])/2;segs.push(`<path class="seg${on?' on':''}${cls}" ${cls?'':`data-i="${ni}" data-lane="${lane}"`} style="--c:${c.c1}" d="M${a[0]} ${a[1]} C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}"/>`);return cls?-1:ni++};
+  function lane(cis,ln){let prev=null;
+    cis.forEach(ci=>{const c=CHAPTERS[ci],us=UNITS.filter(u=>u.ch===ci),done=us.filter(u=>passed(u.id)).length,open=unlocked(us[0].i),pp=[W/2,y+66];
+      if(prev)seg(prev,pp,c,open,ln);
+      stops+=`<div class="stop${open?'':' lock'}" id="ch-${c.body}" style="top:${y}px;--c1:${c.c1};--c2:${c.c2}">${planet(c,ci)}<div class="slab"><small>${c.dist}</small><h2>${c.name}</h2><p>${c.sub} · ${done}/${us.length}</p>${!open&&c.after!=null?`<p class="side">${CHAPTERS[c.after].name} bitince açılır</p>`:''}</div></div>`;
+      prev=pp;y+=290;
+      us.forEach((u,k)=>{const p=P.u[u.id]||{},ok=unlocked(u.i),cls=p.pass?'done':u.i===cur?'cur':ok?'open':'lock',pt=[X[k%4],y];
+        restSeg[u.id]=seg(prev,pt,c,p.pass||u.i===cur,ln);prev=pt;
+        nodes+=`<a class="node ${cls}" style="left:${pt[0]}px;top:${pt[1]}px;--c1:${c.c1};--c2:${c.c2}" ${ok?`href="#/u/${u.id}"`:`onclick="toast('Önce bir önceki ünitenin sınavını geç')"`}>
+         <span class="disc">${cls==='lock'?ICON.lock:`<b>${u.i+1}</b>`}</span><span class="nl">${u.name}</span>${p.pass?starsHTML(p.stars):''}</a>`;
+        y+=GAP});
+      const sd=CHAPTERS.find(s=>s.after===ci);
+      if(sd){const sOpen=us.every(u=>passed(u.id)),e=[W-8,prev[1]+86];seg(prev,e,sd,sOpen,ln,' fork');
+        deco+=`<a class="forkl${sOpen?' on':''}" style="top:${e[1]+6}px;--c1:${sd.c1}" onclick="document.getElementById('ch-${sd.body}').scrollIntoView({behavior:'smooth',block:'center'})">${ICON.star}<span><b>${sd.name} yan yolu</b><small>${sOpen?'Açık · rotanın en altında':c.name+' bitince açılır'}</small></span></a>`;y+=70}
+      y+=40});
+    return prev}
+  const mainC=CHAPTERS.map((c,i)=>i).filter(i=>CHAPTERS[i].after==null),sideC=CHAPTERS.map((c,i)=>i).filter(i=>CHAPTERS[i].after!=null);
+  const endP=lane(mainC,'m');restSeg.END=ni-1;
+  const nx=[W/2,endP[1]+130];seg(endP,nx,{c1:'#8fa2ff'},false,'m',' fade');
+  deco+=`<div class="nexth" style="top:${nx[1]+6}px">Sırada: Neptün ve takımyıldızlar<small>yakında</small></div>`;y=nx[1]+110;
+  if(sideC.length){deco+=`<div class="sideh" style="top:${y}px"><b>Yan yol</b><small>Takımyıldızlar · ana rotadan ayrılan özel görevler</small></div>`;y+=70;lane(sideC,'s')}
+  h+=`<section class="route" style="height:${y+20}px"><svg width="${W}" height="${y+20}" viewBox="0 0 ${W} ${y+20}">${segs.join('')}</svg>${stops}${deco}${nodes}<div class="ship" id="ship">${shuttle()}</div></section>`;
   h+=`<footer class="foot">${cat('think','mini')}<p>Her ünite: konu anlatımı → çözümlü örnekler → 4 basamaklı alıştırma → sınav.</p></footer>`;
-  app.innerHTML=h;
+  app.innerHTML=h;app.dataset.w=W;
   if(!P.seen)onboard();
-  const c=$('.node.cur');if(c&&passed)later(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),350);
+  fly(cur>=0?UNITS[cur].id:'END',restSeg,nPass);
 }
-function onboard(){const o=document.createElement('div');o.className='modal';o.innerHTML=`<div class="mbox"><div class="mcat">${cat('happy','wave')}</div><h2>Merhaba, ben Kuyruklu!</h2>
+/* MEKİK: P.ship'teki duraktan yeni durağa rota boyunca uçar */
+function fly(tgt,restSeg,passedN){const ship=$('#ship');if(!ship)return;const els=[...app.querySelectorAll('.seg[data-i]')];
+  const OFF=id=>id==='END'?0:68;
+  const at=(si,l)=>{const el=els[si],L=el.getTotalLength();l=Math.max(0,Math.min(L,l));const a=el.getPointAtLength(l),b=el.getPointAtLength(Math.min(L,l+1.5)),c=el.getPointAtLength(Math.max(0,l-1.5));
+    return{x:a.x,y:a.y,ang:Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90}};
+  const put=p=>ship.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.ang}deg)`;
+  const len=si=>els[si].getTotalLength(),restL=id=>Math.max(0,len(restSeg[id])-OFF(id));
+  const t1=restSeg[tgt];if(t1==null)return;put(at(t1,restL(tgt)));
+  const from=P.ship,s0=restSeg[from],red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const view=()=>ship.scrollIntoView({block:'center',behavior:red?'auto':'smooth'});
+  if(from===tgt||s0==null||s0>t1||els[s0].dataset.lane!==els[t1].dataset.lane||red){if(from!==tgt){P.ship=tgt;save()}if(passedN)later(view,300);return}
+  /* yol: [parça, başlangıç, bitiş] listesi */
+  const legs=[];for(let s=s0;s<=t1;s++)legs.push([s,s===s0?restL(from):0,s===t1?restL(tgt):len(s)]);
+  const total=legs.reduce((a,g)=>a+g[2]-g[1],0);if(total<2){P.ship=tgt;save();return}
+  const p0=at(s0,restL(from));put(p0);later(view,250);
+  later(()=>{ship.classList.add('fly');beep(SND.launch);const dur=Math.min(3400,Math.max(1400,900+total*2.2)),t0=performance.now();
+    const step=now=>{if(!ship.isConnected)return;let k=Math.min(1,(now-t0)/dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;let d=e*total;
+      for(const g of legs){const L=g[2]-g[1];if(d<=L||g===legs[legs.length-1]){put(at(g[0],g[1]+Math.min(d,L)));break}d-=L}
+      if(Math.abs(ship.getBoundingClientRect().top-innerHeight/2)>innerHeight*.3)window.scrollBy(0,(ship.getBoundingClientRect().top-innerHeight/2)*.08);
+      if(k<1)requestAnimationFrame(step);else{ship.classList.remove('fly');P.ship=tgt;save();const n=$('.node.cur .disc');if(n){burst(n,14);beep(SND.ping)}}};
+    requestAnimationFrame(step)},900)}
+let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(document.body.dataset.scr==='map'&&app.dataset.w&&Math.abs(+app.dataset.w-Math.min(528,app.clientWidth-32))>20)map()},250)});
+function onboard(){const o=document.createElement('div');o.className='modal';o.innerHTML=`<div class="mbox"><div class="mcat">${cat('happy','wave')}</div><h2>Merhaba, ben Apollo!</h2>
  <ul class="onb"><li><b>Ders kitabı gibi:</b> her ünite tek bir taktik. Önce anlatım, sonra kolaydan zora onlarca soru.</li>
  <li><b>4 basamaklı merdiven:</b> önce adımları yazarak, sonunda sayılar kaybolunca tamamen kafadan.</li>
- <li><b>Sınavı geç, gezegeni aç:</b> hem doğru hem hızlı olunca taktik refleks olur.</li></ul><button class="btn big">Yolculuğa başla</button></div>`;
+ <li><b>Sınavı geç, rotada ilerle:</b> her geçtiğin sınavda mekik bir sonraki durağa uçar. Hız tekrar ettikçe kendiliğinden gelir.</li></ul><button class="btn big">Yolculuğa başla</button></div>`;
  document.body.appendChild(o);o.querySelector('button').onclick=()=>{P.seen=true;save();o.classList.add('out');setTimeout(()=>o.remove(),300);beep(SND.win)}}
 
 /* ---------- ZİHİN EKRANI ---------- */
@@ -108,7 +144,7 @@ function play(mode,id){const u=id?U(id):null;
   const n=mode==='p'?(u.n||40):mode==='e'?10:12;
   G={mode,u,pool,n,i:0,right:0,wrong:0,res:[],retried:false};
   if(mode==='p'){const p=up(u.id);if(p.pi>=n||p.pd&&!p.pi)p.pi=0;G.i=p.pi}
-  app.innerHTML=`<div class="play"><div class="ptop"><button class="ib" id="px" aria-label="Kapat">${ICON.close}</button><div class="prog"><i></i></div><span class="lvchip"></span></div>
+  app.innerHTML=`<div class="play"><div class="ptop"><button class="ib" id="px" aria-label="Kapat">${ICON.close}</button><div class="prog"><i></i></div><button class="ib vtog${P.voice?' on':''}" id="vt" aria-label="Sesli mod">${ICON.ear}</button><span class="lvchip"></span></div>
   <div class="pmid"><div class="pcat">${cat()}</div><div class="ptitle"></div>
    <div class="qcard" id="qc"><div class="qtxt"></div><div class="qhide"><div class="qstars"></div>${cat('think','mini')}<span>Gözlerini kapat… kafandaki ekrana bak</span></div><div class="tbar"><i></i></div></div>
    <ol class="psteps" id="ps"></ol><div class="ans" id="ans"><span></span></div></div>
@@ -116,6 +152,7 @@ function play(mode,id){const u=id?U(id):null;
    <button data-k="hint" class="k kh" id="kh"></button><button data-k="ok" class="k kok">Tamam</button></div></div>`;
   $('#px').onclick=()=>{if(G&&G.mode==='p'&&G.i>0)toast('İlerlemen kaydedildi');back('/u/'+(u?u.id:''))};
   $('#pad').onpointerdown=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;e.preventDefault();b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),120);key(b.dataset.k)};
+  $('#vt').onclick=async()=>{beep(SND.tap);if(!P.voice){if(!(await sesVarMi())){toast('Bu cihazda Türkçe ses bulunamadı');return}P.voice=true;save();toast('Sesli mod: soru okunur, ekranda yazmaz');if(G&&G.q&&!G.wait)voiceQ()}else{P.voice=false;save();sayStop();if(G&&G.q)showText();toast('Klasik mod')}$('#vt').classList.toggle('on',P.voice)};
   next();
 }
 document.addEventListener('keydown',e=>{if(!G||!$('.play'))return;if(/^\d$/.test(e.key))key(e.key);else if(e.key===','||e.key==='.')key(',');else if(e.key==='Backspace')key('bs');else if(e.key==='Enter'){e.preventDefault();key(G.wait?'cont':'ok')}});
@@ -131,7 +168,7 @@ function next(){if(!G)return;if(G.i>=G.n){finish();return}
   const chip=$('.lvchip');chip.className='lvchip l'+lv;chip.textContent=G.mode==='e'?'SINAV':LV[lv];
   $('.ptitle').innerHTML=G.mode==='w'?`<b>${u.name}</b>`:`${G.mode==='e'?'Sınav':'Alıştırma'} · ${G.i+1}/${G.n}${q.ex?' <b class="exb">İstisna</b>':''}`;
   const qc=$('#qc');qc.className='qcard'+(q.small?' small':'');const qt=$('.qtxt');qt.innerHTML=q.q+(G.mode!=='p'||lv>1||u.noSteps?' <span class="eq">= ?</span>':'');
-  const len=qt.textContent.length;qt.style.fontSize=Math.max(22,Math.min(54,520/Math.max(8,len)))+'px';
+  G.qhtml=qt.innerHTML;fitQ();
   setCat('');const ps=$('#ps');ps.innerHTML='';ps.className='psteps';
   if(lv===1&&!u.noSteps){ps.classList.add('live');ps.innerHTML=q.steps.map((s,k)=>s.info?`<li class="inf">${s.t}</li>`:`<li data-i="${k}" class="fut"><span>${s.t}</span><b class="slot"></b>${s.note?`<em>${s.note}</em>`:''}</li>`).join('');G.si=q.steps.findIndex(s=>!s.info);markStep()}
   $('#ans').classList.toggle('hidden',lv===1&&!u.noSteps);
@@ -140,19 +177,27 @@ function next(){if(!G)return;if(G.i>=G.n){finish();return}
   // gizleme
   const digits=(qt.textContent.match(/\d/g)||[]).length;let hide=0;
   if(u.flash)hide=u.flash&&q.len?(q.len*[0,1100,900,700,550][lv]+500):0;G.hideOnType=!u.flash&&lv>=3;
-  if(hide)later(()=>{if(G&&G.q===q&&!G.wait)qc.classList.add('hid')},hide);
+  if(P.voice){hide=0;G.hideOnType=false;voiceQ()}
+  if(hide)later(()=>{if(G&&G.q===q&&!G.wait){qc.classList.add('hid');beep(SND.whoosh)}},hide);
   // zaman çubuğu
   const tb=$('.tbar i');tb.style.transition='none';tb.style.width='100%';tb.parentNode.style.display='none';
   qc.classList.remove('in');void qc.offsetWidth;qc.classList.add('in');
   G.t0=performance.now();
 }
+function fitQ(){const qt=$('.qtxt'),len=qt.textContent.length;qt.style.fontSize=Math.max(22,Math.min(54,520/Math.max(8,len)))+'px'}
+function voiceQ(){const qc=$('#qc'),qt=$('.qtxt');qc.classList.add('voice');qt.style.fontSize='';
+  qt.innerHTML=`<div class="vq"><span class="vw">${'<i></i>'.repeat(7)}</span><button class="vr" id="vr">${ICON.ear}<span>Tekrar dinle</span></button></div>`;
+  $('#vr').onclick=e=>{e.stopPropagation();speakQ()};speakQ()}
+function speakQ(){const q=G.q,qc=$('#qc');qc.classList.add('talk');
+  say(soruMetni(q,G.cu)).catch(()=>{toast('Bu cihazda sesli okuma yok, klasik moda geçildi');P.voice=false;save();$('#vt').classList.remove('on');if(G&&G.q===q)showText()}).finally(()=>{if(G&&G.q===q)qc.classList.remove('talk')})}
+function showText(){const qc=$('#qc');if(!qc)return;qc.classList.remove('voice','talk');$('.qtxt').innerHTML=G.qhtml;fitQ()}
 function setCat(s){const c=$('.pcat .cat');if(c){c.classList.remove('happy','sad','think');if(s)c.classList.add(s)}}
 function markStep(){document.querySelectorAll('#ps li[data-i]').forEach(li=>{li.classList.toggle('act',+li.dataset.i===G.si);if(+li.dataset.i<=G.si)li.classList.remove('fut')});const a=$('#ps li.act');if(a)a.scrollIntoView({block:'nearest',behavior:'smooth'});drawInp()}
 function drawInp(){const raw=G.cu&&G.cu.raw;let s=G.inp;if(!raw&&s){const[i,dd]=s.split(',');s=i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dd!==undefined?','+dd:'')}
   const t=s||'<i class="ph">cevabın</i>';if(G.si>=0){const sl=$(`#ps li[data-i="${G.si}"] .slot`);if(sl)sl.innerHTML=s||'<i class="caret"></i>'}else $('#ans span').innerHTML=t+(G.q&&G.q.unit?` <small>${G.q.unit}</small>`:'')}
 function key(k){if(!G)return;if(G.wait){if((k==='ok'||k==='cont')&&$('#cont'))cont();return}
   if(k==='bs'){G.inp=G.inp.slice(0,-1)}else if(k===','){if(!G.inp.includes(',')&&!(G.cu&&G.cu.raw))G.inp=(G.inp||'0')+','}
-  else if(k==='hint'){hint();return}else if(k==='ok'){submit();return}else if(/\d/.test(k)){if(G.inp.length<12)G.inp+=k;if(G.hideOnType){G.hideOnType=false;$('#qc').classList.add('hid')}}
+  else if(k==='hint'){hint();return}else if(k==='ok'){submit();return}else if(/\d/.test(k)){if(G.inp.length<12)G.inp+=k;if(G.hideOnType){G.hideOnType=false;$('#qc').classList.add('hid');beep(SND.whoosh)}}
   beep(SND.tap);drawInp()}
 function hint(){const lv=G.lv,qc=$('#qc');
   if(lv===1){sheet(`<h3>Taktik: ${G.cu.name}</h3>${G.cu.rule?`<div class="rule">${G.cu.rule}</div>`:''}<div class="rich">${G.cu.fikir}</div>${G.cu.dikkat?`<h3>İstisnalar</h3><ul class="dkl">${G.cu.dikkat.map(([t,h])=>`<li><b>${t}:</b> ${h}</li>`).join('')}</ul>`:''}<button class="btn big" onclick="closeSheet()">Anladım</button>`);return}
@@ -167,7 +212,7 @@ function submit(){if(!G.inp||G.inp===','){const a=$(G.si>=0?'#ps':'#ans');a.clas
     G.inp='';if(!last){beep(ok?SND.step:SND.bad);G.si=nxt;markStep();return}
     G.si=-1;done(!G.stepErr,v);return}
   done(near(v,q.a,q.tol),v)}
-function done(ok,v){const t=(performance.now()-G.t0)/1000,qc=$('#qc');qc.classList.remove('hid');$('.tbar i').style.width=getComputedStyle($('.tbar i')).width;
+function done(ok,v){if(P.voice){sayStop();showText()}const t=(performance.now()-G.t0)/1000,qc=$('#qc');qc.classList.remove('hid');$('.tbar i').style.width=getComputedStyle($('.tbar i')).width;
   P.days[today()]=(P.days[today()]||0)+1;
   G.res.push({ok,t,tg:G.tg});
   if(ok){G.right++;qc.classList.add('good');setCat('happy');beep(SND.ok);buzz(25);burst(qc,14);
@@ -189,33 +234,35 @@ function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>{s.classLis
 /* ---------- SONUÇ ---------- */
 function finish(){const g=G,u=g.u,acc=g.right,tot=g.res.length;G=null;clearT();
   const okr=g.res.filter(r=>r.ok),ratio=okr.length?okr.reduce((a,r)=>a+r.t/r.tg,0)/okr.length:0,avgT=okr.length?okr.reduce((a,r)=>a+r.t,0)/okr.length:0;
-  let h='',win=false;
+  let h='',win=false,pose='';
   if(g.mode==='p'){const p=up(u.id);p.pd=true;p.pi=0;save();win=true;
     h=`<h1>Alıştırma tamam!</h1><p class="big">${acc} doğru · ${g.wrong} yanlış</p><p>${g.wrong<=4?'Taktik oturmaya başladı. Şimdi sınavla refleks olduğunu kanıtla!':'Biraz zorlandın. Sınava girebilirsin ama bir tur daha alıştırma yapmak taktiği iyice oturtur.'}</p>
      <div class="cta"><button class="btn big" onclick="go('/e/${u.id}',1)">Sınava gir</button><button class="btn alt" onclick="go('/u/${u.id}',1)">Üniteye dön</button></div>`}
   else if(g.mode==='e'){const need=u.pass||9,pass=acc>=need;
     const stars=pass?(acc>=10?3:acc>need?2:1):0,p=up(u.id),first=!p.pass,prevBest=p.best;if(avgT&&(!p.best||avgT<p.best))p.best=+avgT.toFixed(1);save();
     const tline=avgT?`Ortalama ${avgT.toFixed(1)} sn${prevBest&&avgT<prevBest?' · yeni rekor!':prevBest?` · en iyin ${prevBest} sn`:''}`:'';
-    if(pass){p.pass=true;p.stars=Math.max(p.stars||0,stars);save();win=true}
-    const nu=UNITS[u.i+1];
-    h=pass?`<h1>${first?'Ünite tamamlandı!':'Yine geçtin!'}</h1>${starsHTML(stars)}<p class="big">${acc}/10 doğru</p><p class="mut">${tline}</p>
+    if(pass){p.pass=true;p.stars=Math.max(p.stars||0,stars);save();win=true;pose='star'}
+    const nu=UNITS[u.i+1],chC=CHAPTERS[u.ch],chDone=pass&&first&&UNITS.filter(x=>x.ch===u.ch).every(x=>passed(x.id));if(chDone)pose='flag';
+    h=pass?`<h1>${chDone?chC.name+' fethedildi!':first?'Ünite tamamlandı!':'Yine geçtin!'}</h1>${chDone?`<p class="mut">Apollo bayrağı dikti. Mekik bir sonraki gök cismine hazır.</p>`:''}${starsHTML(stars)}<p class="big">${acc}/10 doğru</p><p class="mut">${tline}</p>
       <p>${stars===3?'Kusursuz! Hız kendiliğinden gelir; tekrar ettikçe süren kısalır.':'Geçtin! 10/10 yaparsan 3 yıldız senin.'}</p>
-      <div class="cta">${nu?`<button class="btn big" onclick="go('/u/${nu.id}',1)">Sonraki ünite: ${nu.name}</button>`:''}<button class="btn alt" onclick="go('/',1)">Haritaya dön</button></div>`
+      <div class="cta">${nu?`<button class="btn big" onclick="go('/u/${nu.id}',1)">Sonraki ünite: ${nu.name}</button>`:''}<button class="btn alt" onclick="go('/',1)">Rotada ilerle</button></div>`
      :`<h1>Az kaldı!</h1><p class="big">${acc}/10 doğru</p>
       <p>Geçmek için en az ${need} doğru gerekiyor. Acele etme, süre yok: yanlışların çözümüne bakıp tekrar dene.</p>
       <div class="cta"><button class="btn big" onclick="go('/e/${u.id}',1)">Tekrar dene</button><button class="btn alt" onclick="go('/p/${u.id}',1)">Alıştırma yap</button></div>`}
   else{win=acc>=9;h=`<h1>Isınma bitti!</h1><p class="big">${acc}/${tot} doğru</p><p>${acc>=10?'Eski taktikler hâlâ keskin!':'Yanlış yaptığın ünitelere geri dönüp kısa bir alıştırma yapabilirsin.'}</p><div class="cta"><button class="btn big" onclick="go('/',1)">Haritaya dön</button></div>`}
-  app.innerHTML=`<div class="result ${win?'win':'lose'}"><div class="rcat">${cat(win?'happy':'sad',win?'wave':'')}</div>${h}</div>`;
+  app.innerHTML=`<div class="result ${win?'win':'lose'}"><div class="rcat">${cat(win?'happy':'sad',pose||(win?'wave':''))}</div>${h}</div>`;
   if(win){beep(SND.win);confetti()}else beep(SND.bad)}
 
 /* ---------- AYARLAR ---------- */
 function settings(){app.innerHTML=`<header class="bar"><a class="ib" href="#/">${ICON.back}</a><span>Ayarlar</span></header>
  <article class="card"><label class="sw"><span><b>Ses efektleri</b><small>Doğru/yanlış sesleri</small></span><input type="checkbox" id="s1" ${P.sound?'checked':''}><i></i></label>
+ <label class="sw"><span><b>Sesli soru modu</b><small>Soru sesli okunur, ekranda yazmaz. Kafadan hesabın en iyi antrenmanı.</small></span><input type="checkbox" id="s3" ${P.voice?'checked':''}><i></i></label>
  <label class="sw"><span><b>Serbest mod</b><small>Bütün üniteleri kilitsiz aç</small></span><input type="checkbox" id="s2" ${P.free?'checked':''}><i></i></label></article>
- <article class="card"><h2>Nasıl çalışır?</h2><div class="rich"><ul class="rules"><li>Her ünite tek bir taktik öğretir; kolaydan zora sıralıdır.</li><li>Alıştırma 4 basamaklı bir merdivendir: <b>${LV[1]}</b> → <b>${LV[2]}</b> → <b>${LV[3]}</b> → <b>${LV[4]}</b>.</li><li>Yanlış yaptığında aynı zorlukta yeni bir soru gelir.</li><li>Sınav 10 soru: hem doğruluk hem hız ölçülür. Geçince sonraki ünite açılır.</li><li>Günlük ısınma, eski taktikleri unutmaman için karışık soru sorar.</li></ul></div></article>
+ <article class="card"><h2>Nasıl çalışır?</h2><div class="rich"><ul class="rules"><li>Her ünite tek bir taktik öğretir; kolaydan zora sıralıdır.</li><li>Alıştırma 4 basamaklı bir merdivendir: <b>${LV[1]}</b> → <b>${LV[2]}</b> → <b>${LV[3]}</b> → <b>${LV[4]}</b>.</li><li>Yanlış yaptığında aynı zorlukta yeni bir soru gelir.</li><li>Sınav 10 soru: doğruluk ölçülür, süre yok. Geçince sonraki ünite açılır.</li><li>Günlük ısınma, eski taktikleri unutmaman için karışık soru sorar.</li></ul></div></article>
  <article class="card danger"><h2>Sıfırla</h2><p class="mut">Bütün ilerleme ve yıldızlar silinir.</p><button class="btn alt" id="rs">İlerlemeyi sıfırla</button></article>
- <p class="ver">${cat('','mini')} Kuyruklu · sürüm 1.0</p>`;
+ <p class="ver">${cat('','mini')} Apollo · sürüm 2.0</p>`;
  $('#s1').onchange=e=>{P.sound=e.target.checked;save()};$('#s2').onchange=e=>{P.free=e.target.checked;save()};
+  $('#s3').onchange=async e=>{if(e.target.checked&&!(await sesVarMi())){e.target.checked=false;toast('Bu cihazda Türkçe ses bulunamadı');return}P.voice=e.target.checked;save();if(P.voice)say('Sesli mod açık. Bin eksi üç yüz elli dört kaç eder?').catch(()=>{})};
  $('#rs').onclick=()=>{if(confirm('Bütün ilerleme silinsin mi? Bu geri alınamaz.')){P=DEF();P.seen=true;save();toast('Sıfırlandı');go('/',1)}}}
 
 /* ---------- arka plan: yıldızlar ve kuyruklu yıldızlar ---------- */

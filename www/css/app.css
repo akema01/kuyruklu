@@ -1,5 +1,5 @@
-/* KUYRUKLU — kozmik kafadan hesap
-   Tema: gece gökyüzü, neon gezegenler, astronot kedi Kuyruklu */
+/* APOLLO — kozmik kafadan hesap
+   Tema: gece gökyüzü, neon gezegenler, astronot Apollo */
 :root{--bg0:#0b0620;--bg1:#170b3f;--ink:#fff7ff;--mut:#b9a8e6;--line:rgba(255,255,255,.13);--card:rgba(255,255,255,.065);
  --pink:#ff4fa3;--cyan:#35e0ff;--yel:#ffd23f;--org:#ff8a3d;--grn:#3dfc9b;--vio:#9b6bff;--red:#ff5a6e;--r:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
@@ -83,16 +83,34 @@ svg{display:block}
 .warm b{display:block;font-size:18px}.warm small{color:#ffd9c2;font-size:13px}
 .wi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--yel),var(--org));flex:none}.wi svg{width:26px;height:26px;fill:#5a1d00}
 .warm .go{margin-left:auto}.warm .go svg{width:22px;fill:#fff}
-.chap{margin-top:26px}
-.chead{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r);background:linear-gradient(110deg,color-mix(in srgb,var(--c2) 45%,transparent),rgba(255,255,255,.04));border:1px solid color-mix(in srgb,var(--c1) 40%,transparent)}
-.chead small{color:var(--c1);font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px}
-.chead h2{font-size:25px}.chead p{margin:0;color:var(--mut);font-size:14px}
-.planet{width:78px;flex:none;animation:spin 9s ease-in-out infinite;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--c1) 60%,transparent))}
-@keyframes spin{50%{transform:translateY(-4px) rotate(6deg)}}
-.path{position:relative;margin:6px 0}
-.path>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.path path{fill:none;stroke:color-mix(in srgb,var(--c1) 55%,transparent);stroke-width:5;stroke-dasharray:2 12;stroke-linecap:round}
-.node{position:absolute;transform:translate(-50%,-34px);display:flex;flex-direction:column;align-items:center;width:150px;text-align:center}
+/* rota */
+.route{position:relative;margin:18px 0 0}
+.route>svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.seg{fill:none;stroke:color-mix(in srgb,var(--c) 38%,transparent);stroke-width:5;stroke-dasharray:.1 13;stroke-linecap:round}
+.seg.on{stroke:var(--c);stroke-width:6;filter:drop-shadow(0 0 5px var(--c));animation:flow 1.4s linear infinite}
+.seg.fork{stroke-dasharray:.1 9;stroke-width:4}.seg.fork.on{animation:flow 1s linear infinite}
+.seg.fade{stroke-dasharray:.1 11;opacity:.45}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.stop{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.stop .planet{width:132px}
+.slab{margin-top:4px;padding:8px 18px 10px;border-radius:20px;text-align:center;min-width:210px;background:linear-gradient(160deg,color-mix(in srgb,var(--c2) 70%,#12082e),#12082ecc);border:1.5px solid color-mix(in srgb,var(--c1) 55%,transparent);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.slab small{color:var(--c1);font-weight:800;letter-spacing:.8px;text-transform:uppercase;font-size:11.5px}
+.slab h2{font-size:28px;letter-spacing:.3px}.slab p{margin:0;color:var(--mut);font-size:14px}.slab .side{color:#ffd9a6;font-size:13px;margin-top:2px}
+.stop.lock .planet{filter:grayscale(.75) brightness(.6);animation:none}.stop.lock .slab{opacity:.7}
+.forkl{position:absolute;right:-6px;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:16px;background:#160c3acc;border:1.5px dashed color-mix(in srgb,var(--c1) 60%,transparent);max-width:220px;cursor:pointer}
+.forkl svg{width:20px;fill:var(--c1);flex:none}.forkl b{display:block;font-size:14px;line-height:1.1}.forkl small{color:var(--mut);font-size:12px}
+.forkl.on{border-style:solid;box-shadow:0 0 18px color-mix(in srgb,var(--c1) 45%,transparent)}
+.nexth,.sideh{position:absolute;left:0;right:0;text-align:center;color:var(--mut);font-weight:700}
+.nexth small,.sideh small{display:block;font-size:12px;font-weight:600;opacity:.8}
+.sideh{padding-top:14px;border-top:1.5px dashed var(--line)}.sideh b{color:#bcd0ff;font-size:18px;letter-spacing:1px;text-transform:uppercase}
+.ship{position:absolute;left:0;top:0;width:34px;height:57px;margin:-28px 0 0 -17px;z-index:3;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.ship .shuttle{width:100%;height:100%;overflow:visible}
+.ship .sh-flame{transform-origin:50% 0;transform-box:fill-box;animation:flick .12s ease-in-out infinite alternate}
+.ship.fly .sh-flame{animation-duration:.06s;transform:scaleY(1.9)}
+.ship.fly{filter:drop-shadow(0 0 14px #ffb347)}
+@keyframes flick{from{transform:scaleY(.8)}to{transform:scaleY(1.15)}}
+.ship.fly .sh-flame{animation-name:flick2}@keyframes flick2{from{transform:scaleY(1.5)}to{transform:scaleY(2.2)}}
+.node{position:absolute;z-index:2;transform:translate(-50%,-34px);display:flex;flex-direction:column;align-items:center;width:132px;text-align:center}
 .disc{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:26px;position:relative;
  background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 6px 0 color-mix(in srgb,var(--c2) 70%,#000),0 0 22px color-mix(in srgb,var(--c1) 50%,transparent);color:#1b0b38;transition:transform .15s}
 .node:active .disc{transform:translateY(4px)}
@@ -106,7 +124,6 @@ svg{display:block}
 .node.cur .disc:before{content:"";position:absolute;inset:-10px;border-radius:50%;border:3px dashed var(--c1);animation:rot 8s linear infinite}
 @keyframes pulse{50%{box-shadow:0 6px 0 color-mix(in srgb,var(--c2) 70%,#000),0 0 40px var(--c1)}}
 @keyframes rot{to{transform:rotate(360deg)}}
-.here{position:absolute;width:52px;left:calc(50% + 34px);top:-26px;animation:float 2.6s ease-in-out infinite}
 .foot{display:flex;align-items:center;gap:12px;margin:40px 0 10px;color:var(--mut);font-size:14px}.foot .cat{width:48px;flex:none}
 
 /* ---------- ders ---------- */
@@ -340,3 +357,72 @@ body[data-scr=p] #app,body[data-scr=e] #app,body[data-scr=w] #app{padding:0;max-
 .dki .ex{margin-top:8px}
 .exb{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:8px;font-size:12px;background:#ff8a3d;color:#3b1600;vertical-align:2px}
 .dkl{padding-left:18px;line-height:1.5}.dkl li{margin:6px 0}
+
+/* ---------- Apollo ince ayar ---------- */
+.apollo.happy .c-arm-r,.apollo.wave .c-arm-r{transform-origin:15% 90%;animation:awave .5s ease-in-out infinite alternate}
+@keyframes awave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.apollo .c-star{transform-origin:50% 50%;animation:tw 1.6s ease-in-out infinite}
+.apollo .c-flag{transform-origin:0% 100%;animation:flagw 1.2s ease-in-out infinite alternate}
+@keyframes flagw{to{transform:skewY(-6deg) scaleX(.94)}}
+.planet .tw{animation:tw 2.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35;transform:scale(.7)}}
+.planet{transform-box:fill-box}.planet .tw{transform-box:fill-box;transform-origin:50% 50%}
+
+/* ---------- sesli mod ---------- */
+.vtog.on{background:linear-gradient(135deg,var(--cyan),var(--vio));color:#06223a;border-color:transparent;box-shadow:0 0 16px rgba(53,224,255,.6)}
+.vq{display:flex;flex-direction:column;align-items:center;gap:14px}
+.vw{display:flex;gap:6px;height:46px;align-items:center}
+.vw i{width:7px;height:10px;border-radius:5px;background:var(--acc,var(--cyan));box-shadow:0 0 10px var(--acc,var(--cyan));transition:height .3s}
+.qcard.talk .vw i{animation:vbar .6s ease-in-out infinite alternate}
+.vw i:nth-child(2){animation-delay:.12s!important}.vw i:nth-child(3){animation-delay:.24s!important}.vw i:nth-child(4){animation-delay:.06s!important}
+.vw i:nth-child(5){animation-delay:.3s!important}.vw i:nth-child(6){animation-delay:.18s!important}.vw i:nth-child(7){animation-delay:.09s!important}
+@keyframes vbar{from{height:8px}to{height:44px}}
+.vr{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid var(--line);font-weight:800;font-size:15px}
+.vr svg{width:18px;height:18px;fill:currentColor}.vr:active{transform:scale(.96)}
+
+/* ---------- gezegen temaları ---------- */
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fx-hz{position:absolute;left:0;bottom:0;width:100%;height:20vh;opacity:.92}
+.fx-dunya .wv{animation:wv 4s ease-in-out infinite alternate}.fx-dunya .w2{animation-duration:5.5s;animation-direction:alternate-reverse}
+@keyframes wv{to{transform:translateX(-50px)}}
+.fp{position:absolute;left:var(--x);top:var(--y);animation:var(--t) linear var(--d) infinite;will-change:transform}
+.fp.haze{left:-10vw;width:120vw;height:34px;top:calc(48% + var(--y) * .4);background:linear-gradient(90deg,transparent,rgba(255,170,100,.16),transparent);filter:blur(7px);animation:haze calc(var(--t) * .5) ease-in-out var(--d) infinite alternate}
+@keyframes haze{from{transform:translateY(-8px) scaleY(.6)}to{transform:translateY(10px) scaleY(1.6) skewX(8deg)}}
+.fp.cloud{width:calc(220px * var(--s));height:calc(70px * var(--s));top:calc(var(--y) * .8);border-radius:50%;background:rgba(255,236,180,.13);filter:blur(12px);animation:cloud calc(var(--t) * 2) ease-in-out var(--d) infinite alternate}
+@keyframes cloud{from{transform:translateX(-35vw)}to{transform:translateX(35vw)}}
+.fp.bub{top:102%;width:calc(12px * var(--s));height:calc(12px * var(--s));border-radius:50%;border:1.5px solid rgba(170,225,255,.55);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.5),transparent 45%);animation-name:bub}
+@keyframes bub{0%{transform:translate(0,0)}50%{transform:translate(12px,-55vh)}100%{transform:translate(-6px,-112vh)}}
+.fp.dust{width:calc(4px * var(--s));height:calc(4px * var(--s));border-radius:50%;background:rgba(220,220,240,.5);animation:dust calc(var(--t) * 1.6) ease-in-out var(--d) infinite alternate}
+@keyframes dust{to{transform:translate(30px,-60px);opacity:.15}}
+.fp.sand{left:0;width:calc(46px * var(--s));height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,170,130,.6));animation:sand calc(var(--t) * .28) linear var(--d) infinite}
+@keyframes sand{from{transform:translateX(-20vw)}to{transform:translate(125vw,14px)}}
+.fp.swirl{width:calc(170px * var(--s));height:calc(56px * var(--s));top:calc(var(--y) * .75);border-radius:50%;border:3px solid rgba(255,190,140,.12);border-left-color:transparent;animation:swirl calc(var(--t) * 1.2) linear var(--d) infinite}
+@keyframes swirl{to{transform:rotate(360deg)}}
+.fp.ice{top:-4%;width:calc(7px * var(--s));height:calc(7px * var(--s));background:rgba(255,240,200,.65);transform:rotate(45deg);animation-name:ice;animation-duration:calc(var(--t) * 1.4)}
+@keyframes ice{from{transform:translate(0,0) rotate(45deg)}to{transform:translate(40px,112vh) rotate(405deg)}}
+.fp.snow{top:-3%;width:calc(5px * var(--s));height:calc(5px * var(--s));border-radius:50%;background:#fff;opacity:.75;animation-name:snow}
+@keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(20px,55vh)}100%{transform:translate(-10px,110vh)}}
+.fp.twk{width:calc(3px * var(--s));height:calc(3px * var(--s));border-radius:50%;background:#dfe8ff;box-shadow:0 0 6px #bcd0ff;animation:tw calc(var(--t) * .3) ease-in-out var(--d) infinite}
+.fx-earth{position:absolute;top:9%;right:9%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fd6ff,#1d4fb8 70%);box-shadow:0 0 24px rgba(90,170,255,.6);overflow:hidden;opacity:.9}
+.fx-earth i{position:absolute;left:12px;top:14px;width:20px;height:16px;border-radius:50% 40% 60% 40%;background:#3fd17a;box-shadow:16px 14px 0 -3px #3fd17a}
+.fx-ring{position:absolute;left:-30vw;top:4vh;width:160vw;height:34vh;border-radius:50%;border:12px solid rgba(242,212,138,.15);transform:rotate(-10deg)}
+.fx-ring.u{left:40vw;top:-20vh;width:40vh;height:130vh;border-color:rgba(160,240,255,.14);transform:rotate(14deg)}
+.fx-flash{position:absolute;inset:0;background:#fff4e0;opacity:0;animation:flash 11s infinite}
+@keyframes flash{0%,90%,93.5%,100%{opacity:0}91%{opacity:.14}92%{opacity:.02}93%{opacity:.1}}
+.fx-con{position:absolute;right:3%;top:7%;width:46vw;height:56vh;opacity:.5}.fx-con path{fill:none;stroke:#9fb8ff;stroke-width:.5;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}
+body[class*="th-"]{background-attachment:fixed}
+.th-merkur{--acc:#ffb06a;background:radial-gradient(circle at 85% -5%,rgba(255,190,90,.55),transparent 40%),linear-gradient(180deg,#2e1913,#120806 75%)}
+.th-venus{--acc:#ffd36b;background:radial-gradient(circle at 20% 0,rgba(255,214,120,.4),transparent 50%),linear-gradient(180deg,#46300c,#1a0e03 75%)}
+.th-dunya{--acc:#4fc3ff;background:radial-gradient(circle at 80% 0,rgba(90,200,255,.35),transparent 45%),linear-gradient(180deg,#0a3a70,#03152c 75%)}
+.th-ay{--acc:#cfd3f0;background:radial-gradient(circle at 15% 0,rgba(200,205,255,.18),transparent 45%),linear-gradient(180deg,#1e2036,#090a15 75%)}
+.th-mars{--acc:#ff7a4a;background:radial-gradient(circle at 80% 0,rgba(255,120,70,.35),transparent 45%),linear-gradient(180deg,#4d170a,#1a0603 75%)}
+.th-jupiter{--acc:#ffb27a;background:radial-gradient(circle at 20% 0,rgba(255,170,110,.3),transparent 45%),linear-gradient(180deg,#3e2616,#140a05 75%)}
+.th-saturn{--acc:#f2d48a;background:radial-gradient(circle at 80% 0,rgba(242,212,138,.25),transparent 45%),linear-gradient(180deg,#3b3116,#141006 75%)}
+.th-uranus{--acc:#7ff3ff;background:radial-gradient(circle at 20% 0,rgba(127,243,255,.25),transparent 45%),linear-gradient(180deg,#0c3d47,#041519 75%)}
+.th-orion{--acc:#9fb8ff;background:radial-gradient(circle at 75% 10%,rgba(120,140,255,.3),transparent 45%),linear-gradient(180deg,#110d40,#04031a 75%)}
+body[class*="th-"] .qcard{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 30%,transparent),rgba(10,5,30,.35));border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+body[class*="th-"] .prog i{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 60%,#fff),var(--acc));box-shadow:0 0 12px var(--acc)}
+body[class*="th-"] .k{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 22%,rgba(255,255,255,.1)),rgba(255,255,255,.05));border-color:color-mix(in srgb,var(--acc) 30%,transparent)}
+body[class*="th-"] .ptitle b{color:var(--acc)}
+body[class*="th-"] .qcard.good{border-color:var(--grn)}body[class*="th-"] .qcard.bad{border-color:var(--red)}
+.apollo.star .c-arm-r,.apollo.flag .c-arm-r{animation:none}.apollo .c-star{filter:drop-shadow(0 0 6px #ffd23f)}

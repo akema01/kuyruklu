@@ -24,14 +24,14 @@ function comp(m,k){const s=String(m).padStart(k,'0').split('').map(Number),names
 
 /* ============ bölümler (gezegenler) ============ */
 const CHAPTERS=[
- {name:'Ay Üssü',sub:'Temeller ve hafıza',c1:'#dfe6ff',c2:'#7c86c9',ring:0},
- {name:'Toplus',sub:'Toplama',c1:'#7dffc0',c2:'#0b9e68',ring:1},
- {name:'Eksion',sub:'Çıkarma',c1:'#ff8fb0',c2:'#c2185b',ring:0},
- {name:'Çarpanya',sub:'Çarpmanın temelleri',c1:'#ffe27a',c2:'#ff7a1f',ring:1},
- {name:'Karezya',sub:'Kareler',c1:'#7cf0ff',c2:'#2563eb',ring:0},
- {name:'Ustalar Kuşağı',sub:'İleri çarpma',c1:'#d9a6ff',c2:'#6d28d9',ring:1},
- {name:'Bölümia',sub:'Bölme ve kesirler',c1:'#ffc08a',c2:'#e0442b',ring:0},
- {name:'Yüzde Pazarı',sub:'Yüzde ve gerçek hayat',c1:'#ff9ad5',c2:'#9333ea',ring:1}];
+ {name:'Merkür',sub:'Temeller ve hafıza',body:'merkur',dist:'Güneşe 0,4 AU',c1:'#e3cdb8',c2:'#8a6c5a',ring:0},
+ {name:'Venüs',sub:'Toplama',body:'venus',dist:'Güneşe 0,7 AU',c1:'#ffe39a',c2:'#d9902f',ring:0},
+ {name:'Dünya',sub:'Çıkarma',body:'dunya',dist:'Güneşe 1 AU · ev',c1:'#7fd8ff',c2:'#1d63c9',ring:0},
+ {name:'Ay',sub:'Çarpmanın temelleri',body:'ay',dist:'Dünya’dan 384.000 km',c1:'#f0f0f8',c2:'#8c8ca4',ring:0},
+ {name:'Mars',sub:'Kareler',body:'mars',dist:'Güneşe 1,5 AU',c1:'#ffa071',c2:'#c2411f',ring:0},
+ {name:'Jüpiter',sub:'İleri çarpma',body:'jupiter',dist:'Güneşe 5,2 AU',c1:'#f6d3a6',c2:'#c0783f',ring:0},
+ {name:'Satürn',sub:'Bölme ve kesirler',body:'saturn',dist:'Güneşe 9,5 AU',c1:'#ffe9a8',c2:'#c9a04f',ring:1},
+ {name:'Uranüs',sub:'Yüzde ve gerçek hayat',body:'uranus',dist:'Güneşe 19 AU',c1:'#c4fbff',c2:'#3fb0c6',ring:1}];
 
 /* ============ üniteler ============
    gen(d): d 0 (kolay) → 1 (zor). steps: adım adım çözüm. tg: hedef saniye (zor soru için) */

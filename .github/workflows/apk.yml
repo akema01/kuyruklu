@@ -44,15 +44,19 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
           KS_ALIAS: kuyruklu
 
-      - run: cp android/app/build/outputs/apk/release/app-release.apk Kuyruklu.apk
+      - run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Apollo.apk
+          cp Apollo.apk Kuyruklu.apk
 
       - name: Son sürümü yayınla
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Kuyruklu (son sürüm)
+          name: Apollo (son sürüm)
           body: |
-            Telefonuna kurmak için aşağıdaki **Kuyruklu.apk** dosyasına dokun.
+            Telefonuna kurmak için aşağıdaki **Apollo.apk** dosyasına dokun. (Kuyruklu.apk aynı dosyadır, eski bağlantı çalışsın diye duruyor.)
             Sürüm: 1.0.${{ github.run_number }}
-          files: Kuyruklu.apk
+          files: |
+            Apollo.apk
+            Kuyruklu.apk
           make_latest: true

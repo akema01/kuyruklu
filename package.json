@@ -6,6 +6,7 @@
     "serve": "node serve.js"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^4.1.1",
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0"
   },
