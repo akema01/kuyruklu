@@ -10,7 +10,9 @@ function load(){try{return Object.assign(DEF(),JSON.parse(localStorage.getItem(K
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 const U=id=>UNITS.find(u=>u.id===id);
 const up=id=>P.u[id]||(P.u[id]={pi:0,pd:false,pass:false,stars:0});
-const unlocked=i=>P.free||i===0||!!(P.u[UNITS[i-1].id]&&P.u[UNITS[i-1].id].pass);
+const passed=id=>!!(P.u[id]&&P.u[id].pass);
+function unlocked(i){if(P.free||i===0)return true;const u=UNITS[i],c=CHAPTERS[u.ch],first=UNITS.findIndex(x=>x.ch===u.ch)===i;
+  if(first&&c.after!=null)return UNITS.filter(x=>x.ch===c.after).every(x=>passed(x.id));return passed(UNITS[i-1].id)}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
 function streak(){const d=new Date(),k=x=>x.getFullYear()+'-'+pad2(x.getMonth()+1)+'-'+pad2(x.getDate());if(!P.days[k(d)])d.setDate(d.getDate()-1);let n=0;while(P.days[k(d)]){n++;d.setDate(d.getDate()-1)}return n}
 const starsHTML=n=>`<span class="stars">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">${ICON.star}</i>`).join('')}</span>`;
@@ -49,7 +51,7 @@ function map(){
   const xs=[50,76,50,24],GAP=124;
   CHAPTERS.forEach((c,ci)=>{const us=UNITS.filter(u=>u.ch===ci),done=us.filter(u=>P.u[u.id]&&P.u[u.id].pass).length,H=us.length*GAP+20;
     const pts=us.map((u,k)=>[xs[(u.i)%4],46+k*GAP]);let d=`M${pts[0][0]} ${pts[0][1]}`;for(let k=1;k<pts.length;k++)d+=` C${pts[k-1][0]} ${pts[k-1][1]+60} ${pts[k][0]} ${pts[k][1]-60} ${pts[k][0]} ${pts[k][1]}`;
-    h+=`<section class="chap" style="--c1:${c.c1};--c2:${c.c2}"><div class="chead">${planet(c,ci)}<div><small>Gezegen ${ci+1}</small><h2>${c.name}</h2><p>${c.sub} · ${done}/${us.length}</p></div></div>
+    h+=`<section class="chap" style="--c1:${c.c1};--c2:${c.c2}"><div class="chead">${planet(c,ci)}<div><small>Gezegen ${ci+1}</small><h2>${c.name}</h2><p>${c.sub} · ${done}/${us.length}</p>${c.after!=null&&!unlocked(us[0].i)?`<p class="side">Yan yol: ${CHAPTERS[c.after].name} bitince açılır</p>`:''}</div></div>
     <div class="path" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>
     ${us.map((u,k)=>{const p=P.u[u.id]||{},ok=unlocked(u.i),cls=p.pass?'done':u.i===cur?'cur':ok?'open':'lock';
       return `<a class="node ${cls}" style="left:${pts[k][0]}%;top:${pts[k][1]}px" ${ok?`href="#/u/${u.id}"`:`onclick="toast('Önce bir önceki ünitenin sınavını geç')"`}>
@@ -83,7 +85,7 @@ function lesson(id){const u=U(id);if(!u||!unlocked(u.i)){go('/',1);return}const 
   app.innerHTML=`<header class="bar"><a class="ib" href="#/">${ICON.back}</a><span>${c.name} · Ünite ${u.i+1}/${UNITS.length}</span></header>
   <section class="lhead" style="--c1:${c.c1};--c2:${c.c2}">${planet(c,u.ch)}<div><small>${c.sub}</small><h1>${u.name}</h1><p>${u.sub}</p>${p.pass?starsHTML(p.stars):''}</div></section>
   <div class="say">${cat()}<div class="bubble">${u.intro}</div></div>
-  <article class="card"><h2><i class="hi">${ICON.bulb}</i>Taktik</h2><div class="rich">${u.fikir}</div></article>
+  <article class="card tcard"><h2><i class="hi">${ICON.bulb}</i>Taktik</h2>${u.rule?`<div class="rule">${u.rule}</div>`:''}${u.board?boardHTML():''}<details class="more"${u.board?'':' open'}><summary>Detaylı anlatım</summary><div class="rich">${u.fikir}</div></details></article>
   <article class="card why"><h2>Neden çalışır?</h2><p>${u.neden}</p></article>
   <article class="card mc"><h2><i class="hi">${ICON.eye}</i>Gözünü kapatınca</h2><p>${u.gorsel}</p>${mindHTML()}
    <div class="row"><button class="btn sm" id="mp">${ICON.play} Oynat</button>${u.demo?'':'<button class="btn sm ghost" id="mn">Yeni örnek</button>'}</div></article>
@@ -92,6 +94,7 @@ function lesson(id){const u=U(id);if(!u||!unlocked(u.i)){go('/',1);return}const 
   <article class="card"><h2>Hafıza merdiveni</h2><p class="mut">Alıştırma ${n} soru. Sorular zorlaştıkça destek azalır.</p><div class="ladder">${[1,2,3,4].map(l=>`<div class="rung r${l} ${p.pd||l<lv?'past':''} ${!p.pd&&l===lv&&p.pi?'now':''}"><b>${l}</b><span>${LV[l]}</span><small>${LVD[l]}</small></div>`).join('')}</div></article>
   <div class="cta"><a class="btn big" href="#/p/${u.id}">${p.pd?'Tekrar alıştırma':p.pi?'Alıştırmaya devam':'Alıştırmaya başla'} <small>${p.pd?n:p.pi}/${n}</small></a>
   <a class="btn alt" href="#/e/${u.id}">${p.pass?'Sınavı tekrar çöz':'Sınava gir'} <small>10 soru · ${u.pass||9} doğru${u.tg?' + hız':''}</small></a></div>`;
+  if(u.board)Board($('.board'),u.board);
   const m=$('.mind'),pl=player(m,u.demo||framesFromQ(u.gen(.45)));$('#mp').onclick=()=>{pl.play();beep(SND.tap)};
   if($('#mn'))$('#mn').onclick=()=>{pl.set(framesFromQ(u.gen(Math.random())));pl.play()};
 }
@@ -146,12 +149,12 @@ function setCat(s){const c=$('.pcat .cat');if(c){c.classList.remove('happy','sad
 function markStep(){document.querySelectorAll('#ps li[data-i]').forEach(li=>{li.classList.toggle('act',+li.dataset.i===G.si);if(+li.dataset.i<=G.si)li.classList.remove('fut')});const a=$('#ps li.act');if(a)a.scrollIntoView({block:'nearest',behavior:'smooth'});drawInp()}
 function drawInp(){const raw=G.cu&&G.cu.raw;let s=G.inp;if(!raw&&s){const[i,dd]=s.split(',');s=i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dd!==undefined?','+dd:'')}
   const t=s||'<i class="ph">cevabın</i>';if(G.si>=0){const sl=$(`#ps li[data-i="${G.si}"] .slot`);if(sl)sl.innerHTML=s||'<i class="caret"></i>'}else $('#ans span').innerHTML=t+(G.q&&G.q.unit?` <small>${G.q.unit}</small>`:'')}
-function key(k){if(!G)return;if(G.wait){if(k==='ok'||k==='cont')cont();return}
+function key(k){if(!G)return;if(G.wait){if((k==='ok'||k==='cont')&&$('#cont'))cont();return}
   if(k==='bs'){G.inp=G.inp.slice(0,-1)}else if(k===','){if(!G.inp.includes(',')&&!(G.cu&&G.cu.raw))G.inp=(G.inp||'0')+','}
   else if(k==='hint'){hint();return}else if(k==='ok'){submit();return}else if(/\d/.test(k)){if(G.inp.length<12)G.inp+=k}
   beep(SND.tap);drawInp()}
 function hint(){const lv=G.lv,qc=$('#qc');
-  if(lv===1){sheet(`<h3>Taktik: ${G.cu.name}</h3><div class="rich">${G.cu.fikir}</div><button class="btn big" onclick="closeSheet()">Anladım</button>`);return}
+  if(lv===1){sheet(`<h3>Taktik: ${G.cu.name}</h3>${G.cu.rule?`<div class="rule">${G.cu.rule}</div>`:''}<div class="rich">${G.cu.fikir}</div><button class="btn big" onclick="closeSheet()">Anladım</button>`);return}
   if(lv===2){const ps=$('#ps');if(ps.innerHTML){ps.innerHTML='';return}ps.innerHTML=stepsHTML(G.q,false);G.hinted=true;return}
   if(lv===3&&qc.classList.contains('hid')&&G.peek>0){G.peek--;qc.classList.remove('hid');later(()=>{if(G&&!G.wait)qc.classList.add('hid')},1500);if(!G.peek)$('#kh').disabled=true}}
 const num=s=>parseFloat(String(s).replace(',','.'));
