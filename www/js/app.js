@@ -3,7 +3,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const app=$('#app');
 const KEY='kuyruklu.v1';
 const LV={1:'Tam destek',2:'Yarı destek',3:'Kaybolan sayılar',4:'Tam kafadan'};
-const LVD={1:'Sayılar ekranda, her adımı sen yazarsın',2:'Sayılar ekranda, adımları aklında tutarsın',3:'Sayılar 3 saniye görünür, sonra kaybolur',4:'Sayı bir an görünür, sadece cevabı yazarsın'};
+const LVD={1:'Sayılar ekranda, her adımı sen yazarsın',2:'Sayılar ekranda, adımları aklında tutarsın',3:'Sayılar sen yazmaya başlayınca kaybolur, 2 kez geri bakabilirsin',4:'Sayılar yazmaya başlayınca kaybolur, geri bakmak yok'};
 const DEF=()=>({u:{},days:{},sound:true,free:false,seen:false});
 let P=load();
 function load(){try{return Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return DEF()}}
@@ -81,19 +81,20 @@ function player(el,frames){let i=-1,live=false;const big=$('.mbig',el),cap=$('.m
 /* ---------- DERS ---------- */
 function stepsHTML(q,ans){return q.steps.map(s=>s.info?`<li class="inf">${s.t}</li>`:`<li><span>${s.t}</span><b>${ans?f(s.a):'?'}</b>${s.note&&ans?`<em>${s.note}</em>`:''}</li>`).join('')}
 function lesson(id){const u=U(id);if(!u||!unlocked(u.i)){go('/',1);return}const c=CHAPTERS[u.ch],p=up(u.id),n=u.n||40,lv=lvOf(Math.min(p.pi,n-1),n);
-  const exs=[.1,.5,.9].map(d=>u.gen(d));
+  const EXD=[.05,.25,.45,.62,.8,.97],exs=[];for(const d of EXD){let q,t=0;do{q=u.gen(d)}while(t++<8&&exs.some(x=>x.q===q.q));exs.push(q)}
   app.innerHTML=`<header class="bar"><a class="ib" href="#/">${ICON.back}</a><span>${c.name} · Ünite ${u.i+1}/${UNITS.length}</span></header>
   <section class="lhead" style="--c1:${c.c1};--c2:${c.c2}">${planet(c,u.ch)}<div><small>${c.sub}</small><h1>${u.name}</h1><p>${u.sub}</p>${p.pass?starsHTML(p.stars):''}</div></section>
   <div class="say">${cat()}<div class="bubble">${u.intro}</div></div>
   <article class="card tcard"><h2><i class="hi">${ICON.bulb}</i>Taktik</h2>${u.rule?`<div class="rule">${u.rule}</div>`:''}${u.board?boardHTML():''}<details class="more"${u.board?'':' open'}><summary>Detaylı anlatım</summary><div class="rich">${u.fikir}</div></details></article>
+  ${u.dikkat?`<article class="card dk"><h2><i class="hi wn">!</i>İstisnalar ve tuzaklar</h2><p class="mut">Kural her zaman aynı görünmez. Bunlar alıştırmada ve sınavda da karşına çıkacak.</p>${u.dikkat.map(([t,h,g],k)=>{const q=g&&g();return `<div class="dki"><b><span>${k+1}</span>${t}</b><p>${h}</p>${q?`<details class="ex"><summary><span class="lvl l3">Dene</span><span class="exq">${q.q}</span><span class="tap">çözüm</span></summary><ol class="steps">${stepsHTML(q,true)}</ol><div class="exa">= ${u.raw?q.a:f(q.a)}${q.unit?' '+q.unit:''}</div></details>`:''}</div>`}).join('')}</article>`:''}
   <article class="card why"><h2>Neden çalışır?</h2><p>${u.neden}</p></article>
   <article class="card mc"><h2><i class="hi">${ICON.eye}</i>Gözünü kapatınca</h2><p>${u.gorsel}</p>${mindHTML()}
    <div class="row"><button class="btn sm" id="mp">${ICON.play} Oynat</button>${u.demo?'':'<button class="btn sm ghost" id="mn">Yeni örnek</button>'}</div></article>
   <article class="card"><h2>Çözümlü örnekler</h2><p class="mut">Önce kendin dene, sonra çözüme dokun.</p>
-   ${exs.map((q,k)=>`<details class="ex"><summary><span class="lvl">${['Kolay','Orta','Zor'][k]}</span><span class="exq">${q.q}</span><span class="tap">çözüm</span></summary><ol class="steps">${stepsHTML(q,true)}</ol><div class="exa">= ${u.raw?q.a:f(q.a)}${q.tol?' <small>(±%10 kabul)</small>':''}</div></details>`).join('')}</article>
+   ${exs.map((q,k)=>`<details class="ex"><summary><span class="lvl l${k>>1}">${['Kolay','Kolay','Orta','Orta','Zor','Zor'][k]}</span><span class="exq">${q.q}</span><span class="tap">çözüm</span></summary><ol class="steps">${stepsHTML(q,true)}</ol><div class="exa">= ${u.raw?q.a:f(q.a)}${q.tol?' <small>(±%10 kabul)</small>':''}</div></details>`).join('')}</article>
   <article class="card"><h2>Hafıza merdiveni</h2><p class="mut">Alıştırma ${n} soru. Sorular zorlaştıkça destek azalır.</p><div class="ladder">${[1,2,3,4].map(l=>`<div class="rung r${l} ${p.pd||l<lv?'past':''} ${!p.pd&&l===lv&&p.pi?'now':''}"><b>${l}</b><span>${LV[l]}</span><small>${LVD[l]}</small></div>`).join('')}</div></article>
   <div class="cta"><a class="btn big" href="#/p/${u.id}">${p.pd?'Tekrar alıştırma':p.pi?'Alıştırmaya devam':'Alıştırmaya başla'} <small>${p.pd?n:p.pi}/${n}</small></a>
-  <a class="btn alt" href="#/e/${u.id}">${p.pass?'Sınavı tekrar çöz':'Sınava gir'} <small>10 soru · ${u.pass||9} doğru${u.tg?' + hız':''}</small></a></div>`;
+  <a class="btn alt" href="#/e/${u.id}">${p.pass?'Sınavı tekrar çöz':'Sınava gir'} <small>10 soru · ${u.pass||9} doğru · süre yok</small></a></div>`;
   if(u.board)Board($('.board'),u.board);
   const m=$('.mind'),pl=player(m,u.demo||framesFromQ(u.gen(.45)));$('#mp').onclick=()=>{pl.play();beep(SND.tap)};
   if($('#mn'))$('#mn').onclick=()=>{pl.set(framesFromQ(u.gen(Math.random())));pl.play()};
@@ -123,11 +124,12 @@ function next(){if(!G)return;if(G.i>=G.n){finish();return}
   const u=G.mode==='w'?pick(G.pool):G.u;let d,lv;
   if(G.mode==='p'){d=Math.max(0,Math.min(1,.04+.92*G.i/(G.n-1)+(Math.random()-.5)*.12));lv=lvOf(G.i,G.n)}else if(G.mode==='e'){d=.5+.5*G.i/(G.n-1);lv=4}else{d=.35+Math.random()*.6;lv=3}
   if(u.noSteps&&lv===1)lv=2;
-  const q=u.gen(d);q.d=d;Object.assign(G,{q,cu:u,lv,inp:'',si:-1,stepErr:false,wait:false,peek:G.mode==='w'?0:1,hinted:false});
+  const exg=G.mode!=='w'&&u.dikkat?u.dikkat.filter(x=>x[2]):[],exq=exg.length&&(G.mode==='p'?G.i>=6&&G.i%5===1:G.i===3||G.i===7);
+  const q=exq?pick(exg)[2]():u.gen(d);q.d=d;q.ex=exq?1:0;Object.assign(G,{q,cu:u,lv,inp:'',si:-1,stepErr:false,wait:false,peek:G.mode==='w'?0:2,hinted:false});
   const tg=u.tg?u.tg*(.8+.5*d):0;G.tg=tg;
   $('.prog i').style.width=(G.i/G.n*100)+'%';
   const chip=$('.lvchip');chip.className='lvchip l'+lv;chip.textContent=G.mode==='e'?'SINAV':LV[lv];
-  $('.ptitle').innerHTML=G.mode==='w'?`<b>${u.name}</b>`:`${G.mode==='e'?'Sınav':'Alıştırma'} · ${G.i+1}/${G.n}`;
+  $('.ptitle').innerHTML=G.mode==='w'?`<b>${u.name}</b>`:`${G.mode==='e'?'Sınav':'Alıştırma'} · ${G.i+1}/${G.n}${q.ex?' <b class="exb">İstisna</b>':''}`;
   const qc=$('#qc');qc.className='qcard'+(q.small?' small':'');const qt=$('.qtxt');qt.innerHTML=q.q+(G.mode!=='p'||lv>1||u.noSteps?' <span class="eq">= ?</span>':'');
   const len=qt.textContent.length;qt.style.fontSize=Math.max(22,Math.min(54,520/Math.max(8,len)))+'px';
   setCat('');const ps=$('#ps');ps.innerHTML='';ps.className='psteps';
@@ -137,11 +139,10 @@ function next(){if(!G)return;if(G.i>=G.n){finish();return}
   drawInp();
   // gizleme
   const digits=(qt.textContent.match(/\d/g)||[]).length;let hide=0;
-  if(u.flash)hide=u.flash&&q.len?(q.len*[0,1100,900,700,550][lv]+500):0;else if(lv===3)hide=3000+120*Math.max(0,digits-6);else if(lv===4)hide=1800+90*Math.max(0,digits-6);
+  if(u.flash)hide=u.flash&&q.len?(q.len*[0,1100,900,700,550][lv]+500):0;G.hideOnType=!u.flash&&lv>=3;
   if(hide)later(()=>{if(G&&G.q===q&&!G.wait)qc.classList.add('hid')},hide);
   // zaman çubuğu
-  const tb=$('.tbar i');tb.style.transition='none';tb.style.width='100%';tb.parentNode.style.display=(lv===4&&tg)?'block':'none';
-  if(lv===4&&tg){void tb.offsetWidth;tb.style.transition=`width ${tg}s linear`;tb.style.width='0%'}
+  const tb=$('.tbar i');tb.style.transition='none';tb.style.width='100%';tb.parentNode.style.display='none';
   qc.classList.remove('in');void qc.offsetWidth;qc.classList.add('in');
   G.t0=performance.now();
 }
@@ -151,10 +152,10 @@ function drawInp(){const raw=G.cu&&G.cu.raw;let s=G.inp;if(!raw&&s){const[i,dd]=
   const t=s||'<i class="ph">cevabın</i>';if(G.si>=0){const sl=$(`#ps li[data-i="${G.si}"] .slot`);if(sl)sl.innerHTML=s||'<i class="caret"></i>'}else $('#ans span').innerHTML=t+(G.q&&G.q.unit?` <small>${G.q.unit}</small>`:'')}
 function key(k){if(!G)return;if(G.wait){if((k==='ok'||k==='cont')&&$('#cont'))cont();return}
   if(k==='bs'){G.inp=G.inp.slice(0,-1)}else if(k===','){if(!G.inp.includes(',')&&!(G.cu&&G.cu.raw))G.inp=(G.inp||'0')+','}
-  else if(k==='hint'){hint();return}else if(k==='ok'){submit();return}else if(/\d/.test(k)){if(G.inp.length<12)G.inp+=k}
+  else if(k==='hint'){hint();return}else if(k==='ok'){submit();return}else if(/\d/.test(k)){if(G.inp.length<12)G.inp+=k;if(G.hideOnType){G.hideOnType=false;$('#qc').classList.add('hid')}}
   beep(SND.tap);drawInp()}
 function hint(){const lv=G.lv,qc=$('#qc');
-  if(lv===1){sheet(`<h3>Taktik: ${G.cu.name}</h3>${G.cu.rule?`<div class="rule">${G.cu.rule}</div>`:''}<div class="rich">${G.cu.fikir}</div><button class="btn big" onclick="closeSheet()">Anladım</button>`);return}
+  if(lv===1){sheet(`<h3>Taktik: ${G.cu.name}</h3>${G.cu.rule?`<div class="rule">${G.cu.rule}</div>`:''}<div class="rich">${G.cu.fikir}</div>${G.cu.dikkat?`<h3>İstisnalar</h3><ul class="dkl">${G.cu.dikkat.map(([t,h])=>`<li><b>${t}:</b> ${h}</li>`).join('')}</ul>`:''}<button class="btn big" onclick="closeSheet()">Anladım</button>`);return}
   if(lv===2){const ps=$('#ps');if(ps.innerHTML){ps.innerHTML='';return}ps.innerHTML=stepsHTML(G.q,false);G.hinted=true;return}
   if(lv===3&&qc.classList.contains('hid')&&G.peek>0){G.peek--;qc.classList.remove('hid');later(()=>{if(G&&!G.wait)qc.classList.add('hid')},1500);if(!G.peek)$('#kh').disabled=true}}
 const num=s=>parseFloat(String(s).replace(',','.'));
@@ -170,7 +171,7 @@ function done(ok,v){const t=(performance.now()-G.t0)/1000,qc=$('#qc');qc.classLi
   P.days[today()]=(P.days[today()]||0)+1;
   G.res.push({ok,t,tg:G.tg});
   if(ok){G.right++;qc.classList.add('good');setCat('happy');beep(SND.ok);buzz(25);burst(qc,14);
-    const fast=G.tg&&t<=G.tg;$('#ans span').innerHTML=`${G.cu.raw?G.q.a:f(G.q.a)} <em class="okm">✓${G.lv===4&&G.tg?` <small>${t.toFixed(1)} sn${fast?' · hızlı!':''}</small>`:''}</em>`;$('#ans').classList.remove('hidden');
+    const fast=G.tg&&t<=G.tg;$('#ans span').innerHTML=`${G.cu.raw?G.q.a:f(G.q.a)} <em class="okm">✓</em>`;$('#ans').classList.remove('hidden');
     G.wait=true;later(()=>{advance(true)},G.lv===4?900:700);save();return}
   G.wrong++;qc.classList.add('bad');setCat('sad');beep(SND.bad);buzz([60,40,60]);G.wait=true;save();
   const u=G.cu,q=G.q;
@@ -187,20 +188,21 @@ function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>{s.classLis
 
 /* ---------- SONUÇ ---------- */
 function finish(){const g=G,u=g.u,acc=g.right,tot=g.res.length;G=null;clearT();
-  const okr=g.res.filter(r=>r.ok&&r.tg),ratio=okr.length?okr.reduce((a,r)=>a+r.t/r.tg,0)/okr.length:0,avgT=okr.length?okr.reduce((a,r)=>a+r.t,0)/okr.length:0;
+  const okr=g.res.filter(r=>r.ok),ratio=okr.length?okr.reduce((a,r)=>a+r.t/r.tg,0)/okr.length:0,avgT=okr.length?okr.reduce((a,r)=>a+r.t,0)/okr.length:0;
   let h='',win=false;
   if(g.mode==='p'){const p=up(u.id);p.pd=true;p.pi=0;save();win=true;
     h=`<h1>Alıştırma tamam!</h1><p class="big">${acc} doğru · ${g.wrong} yanlış</p><p>${g.wrong<=4?'Taktik oturmaya başladı. Şimdi sınavla refleks olduğunu kanıtla!':'Biraz zorlandın. Sınava girebilirsin ama bir tur daha alıştırma yapmak taktiği iyice oturtur.'}</p>
      <div class="cta"><button class="btn big" onclick="go('/e/${u.id}',1)">Sınava gir</button><button class="btn alt" onclick="go('/u/${u.id}',1)">Üniteye dön</button></div>`}
-  else if(g.mode==='e'){const need=u.pass||9,fastOk=!u.tg||ratio<=1,pass=acc>=need&&fastOk;
-    const stars=pass?(u.tg?(ratio<=.6?3:ratio<=.8?2:1):(acc>=10?3:acc>=9?2:1)):0,p=up(u.id),first=!p.pass;
+  else if(g.mode==='e'){const need=u.pass||9,pass=acc>=need;
+    const stars=pass?(acc>=10?3:acc>need?2:1):0,p=up(u.id),first=!p.pass,prevBest=p.best;if(avgT&&(!p.best||avgT<p.best))p.best=+avgT.toFixed(1);save();
+    const tline=avgT?`Ortalama ${avgT.toFixed(1)} sn${prevBest&&avgT<prevBest?' · yeni rekor!':prevBest?` · en iyin ${prevBest} sn`:''}`:'';
     if(pass){p.pass=true;p.stars=Math.max(p.stars||0,stars);save();win=true}
     const nu=UNITS[u.i+1];
-    h=pass?`<h1>${first?'Ünite tamamlandı!':'Yine geçtin!'}</h1>${starsHTML(stars)}<p class="big">${acc}/10 doğru${u.tg?` · ortalama ${avgT.toFixed(1)} sn`:''}</p>
-      <p>${stars===3?'Işık hızında! Bu taktik artık refleksin.':stars===2?'Çok iyi! Biraz daha hızlanınca 3 yıldız senin.':'Geçtin! Hızlandıkça yıldızlar artar.'}</p>
+    h=pass?`<h1>${first?'Ünite tamamlandı!':'Yine geçtin!'}</h1>${starsHTML(stars)}<p class="big">${acc}/10 doğru</p><p class="mut">${tline}</p>
+      <p>${stars===3?'Kusursuz! Hız kendiliğinden gelir; tekrar ettikçe süren kısalır.':'Geçtin! 10/10 yaparsan 3 yıldız senin.'}</p>
       <div class="cta">${nu?`<button class="btn big" onclick="go('/u/${nu.id}',1)">Sonraki ünite: ${nu.name}</button>`:''}<button class="btn alt" onclick="go('/',1)">Haritaya dön</button></div>`
-     :`<h1>Az kaldı!</h1><p class="big">${acc}/10 doğru${u.tg?` · ortalama ${avgT.toFixed(1)} sn`:''}</p>
-      <p>${acc<need?`Geçmek için en az ${need} doğru gerekiyor.`:`Hepsi doğru sayılır ama hedef hızın biraz gerisindesin (hedef ≈ ${(u.tg*1.05).toFixed(0)} sn). Refleks olması için biraz daha alıştırma!`}</p>
+     :`<h1>Az kaldı!</h1><p class="big">${acc}/10 doğru</p>
+      <p>Geçmek için en az ${need} doğru gerekiyor. Acele etme, süre yok: yanlışların çözümüne bakıp tekrar dene.</p>
       <div class="cta"><button class="btn big" onclick="go('/e/${u.id}',1)">Tekrar dene</button><button class="btn alt" onclick="go('/p/${u.id}',1)">Alıştırma yap</button></div>`}
   else{win=acc>=9;h=`<h1>Isınma bitti!</h1><p class="big">${acc}/${tot} doğru</p><p>${acc>=10?'Eski taktikler hâlâ keskin!':'Yanlış yaptığın ünitelere geri dönüp kısa bir alıştırma yapabilirsin.'}</p><div class="cta"><button class="btn big" onclick="go('/',1)">Haritaya dön</button></div>`}
   app.innerHTML=`<div class="result ${win?'win':'lose'}"><div class="rcat">${cat(win?'happy':'sad',win?'wave':'')}</div>${h}</div>`;
